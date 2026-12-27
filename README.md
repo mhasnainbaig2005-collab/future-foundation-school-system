@@ -1,115 +1,116 @@
-# Future Foundation School System (FFSS)
+<div align="center">
 
-[![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-111827?logo=react)](./frontend)
-[![Firebase](https://img.shields.io/badge/BaaS-Firebase%20%28Auth%2C%20Firestore%2C%20FCM%29-FFCA28?logo=firebase&logoColor=black)](./firestore.rules)
-[![Capacitor](https://img.shields.io/badge/Mobile-Capacitor%20Android-0F172A?logo=capacitor)](./frontend/capacitor.config.json)
-[![Express](https://img.shields.io/badge/API-Node.js%20%2B%20Express-1F2937?logo=node.js)](./backend)
-[![Course](https://img.shields.io/badge/IIUI%20BSSE-Web%20Frameworks-0E7490)](#academic-submission)
+<img src="./logo.png" alt="Future Foundation School logo" width="120" />
 
-Role-based **School Management System & Parent Portal** engineered for **Future Foundation School System (Dhamial Campus)**, combining a React/Vite web and Capacitor Android client, Firebase Authentication / Cloud Firestore / Cloud Functions / FCM, and a Node.js + Express REST API layer.
+# Future Foundation School System
 
-> **Scope & Security Note:** Built for real-world deployment and submitted for the IIUI Web Frameworks coursework. Sensitive artifacts (`.env`, Firebase Admin service-account JSONs, live database dumps, and `*.keystore` signing keys) are intentionally excluded.
+**A role-based school management system and parent portal**<br/>
+Built for Future Foundation School System, Dhamial Campus
+
+![React](https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-0F172A?style=for-the-badge&logo=tailwindcss)
+![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20FCM-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
+![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?style=for-the-badge&logo=capacitor&logoColor=white)
+
+[Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Project Structure](#project-structure)
+
+</div>
 
 ---
 
-## System Architecture
+## Features
+
+| 🏫 Admin / Principal | 👩‍🏫 Teacher | 👨‍👩‍👧 Parent |
+| --- | --- | --- |
+| Students, staff and user accounts | Daily student attendance | Child overview |
+| Access requests and parent links | Exam grading | Date sheet |
+| Fee setup, vouchers and reports | Homework diary | Homework |
+| Timetable and period timings | Personal timetable | Fee status |
+| Staff attendance | Monthly reports | Attendance calendar |
+| Announcements and exam schedules | | Exam results |
+
+**Also included**
+
+- 🔔 Alerts for announcements, homework, tests and published results (requires the Cloud Functions setup)
+- 🧾 Printable fee vouchers
+- 🌗 Light and dark themes
+- 🔐 Google sign-in with role-based routes
+
+## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph Clients["Clients (Web + Capacitor Android)"]
-    UI["React + Vite + Tailwind<br/>(Admin, Teacher, Parent Portals)"]
-    SW["FCM Service Worker<br/>(firebase-messaging-sw.js)"]
-  end
+flowchart TD
+    App["React app<br/>Web and Android"]
+    Auth["Firebase Auth<br/>Google sign-in"]
+    DB[("Cloud Firestore")]
+    Fn["Cloud Functions"]
+    FCM["Cloud Messaging"]
 
-  subgraph Firebase["Firebase Platform"]
-    Auth["Firebase Auth"]
-    FS["Cloud Firestore<br/>(firestore.rules)"]
-    FN["Cloud Functions<br/>(notify.js)"]
-  end
-
-  subgraph API["Backend Service"]
-    EX["Express.js API<br/>(Auth, Timetable, Models)"]
-    DB[("SQLite / Firebase Admin")]
-  end
-
-  UI <--> Auth
-  UI <--> FS
-  UI <--> EX
-  EX <--> DB
-  EX --> FN
-  FN --> SW --> UI
+    App -->|signs in| Auth
+    App <-->|reads and writes| DB
+    DB -->|triggers| Fn
+    Fn -->|sends alert| FCM
+    FCM -->|notifies| App
 ```
 
----
+The React client talks to Firebase directly. The `backend/` folder holds a partial Express API that the app does not currently depend on.
 
-## Core Modules & Responsibilities
+## Tech Stack
 
-| Area | Key Paths | What It Owns |
-| --- | --- | --- |
-| **Portals & Routing** | `frontend/src/pages/` (`AdminDashboard`, `TeacherPortal`, `ParentPortal`, `LoginPage`) | Role-gated views, session context (`AuthContext.jsx`), and route guards |
-| **Admin Operations** | `frontend/src/components/admin/` | Fee setup, generation, and reports; voucher reminders; staff attendance; timetables; access requests; data safety |
-| **Academic & Comms** | `frontend/src/components/` (`HomeworkDiary`, `MonthlyReports`, `NotificationBell`, `AnnouncementBanner`) | Daily diaries, monthly reports, announcements, and in-app/push notifications |
-| **Finance & Print Utils** | `frontend/src/utils/` (`feegen.js`, `voucher.js`, `diary.js`, `printWindow.js`) | Voucher calculation, formatting, date/theme helpers, and printable outputs |
-| **Cloud Functions** | `frontend/functions/` (`index.js`, `notify.js`, `test.js`) | Server-side notification triggers and function verification |
-| **REST Backend** | `backend/src/` (`routes/`, `controllers/`, `models/`, `middlewares/`, `config/`) | Express endpoints, Passport/auth middleware, relational models, and Firebase Admin integration |
-| **Security & Docs** | `firestore.rules`, `docs/` (`PRD.md`, `TRD.md`, `App Flow.md`, `Implementation Plan.md`) | Access boundaries, architecture specs, and rollout plans |
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18, Vite 5, React Router 6, Tailwind CSS 3, Lucide icons |
+| Data and auth | Firebase Authentication, Cloud Firestore, App Check (optional) |
+| Notifications | Cloud Functions, Firebase Cloud Messaging |
+| Mobile | Capacitor 8 (Android) |
 
----
+## Getting Started
 
-## Quickstart
-
-### 1. Clone & Inspect
+**Prerequisites:** Node.js 20 or newer and npm.
 
 ```bash
 git clone https://github.com/mhasnainbaig2005-collab/future-foundation-school-system.git
-cd future-foundation-school-system
-```
-
-### 2. Frontend (Web)
-
-```bash
-cd frontend
-npm ci
+cd future-foundation-school-system/frontend
+npm ci --legacy-peer-deps
 npm run dev
 ```
 
-### 3. Backend (API)
+Open <http://localhost:3000>. Signing in requires an account that has been granted a role.
 
-Run this from the repository root, in a second terminal (PowerShell):
+> The app is configured for the school's Firebase project (`src/services/firebase.js`). To run your own copy, replace that configuration and the one in `public/firebase-messaging-sw.js` with yours.
 
-```powershell
-cd backend
-npm ci
-Copy-Item .env.example .env
-npm run dev
+### Optional setup
+
+- **Phone alerts:** follow the [Cloud Functions guide](./frontend/functions/README.md).
+- **Android app:** follow the [Android setup guide](./frontend/ANDROID-SETUP.md).
+- **Notification tests:** run `node functions/test.js` inside `frontend/`.
+
+## Project Structure
+
+```text
+.
+├── frontend/
+│   ├── src/
+│   │   ├── pages/          # Login, Admin, Teacher and Parent portals
+│   │   ├── components/     # Shared and admin UI
+│   │   ├── services/       # Firebase data access
+│   │   └── utils/          # Fees, vouchers, printing, themes
+│   ├── functions/          # Notification triggers and tests
+│   └── public/             # Logo and messaging service worker
+├── backend/                # Partial Express API
+└── firestore.rules
 ```
-
-> Populate `backend/.env` with local development values before starting the server. Never commit populated `.env` files or Admin SDK credentials.
-
-### 4. Mobile Wrapper (Capacitor) & Cloud Functions
-
-- **Android setup:** see [`frontend/ANDROID-SETUP.md`](./frontend/ANDROID-SETUP.md) and [`frontend/capacitor.config.json`](./frontend/capacitor.config.json).
-- **Functions:** see [`frontend/functions/README.md`](./frontend/functions/README.md).
-
----
-
-## Common Gotchas
-
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| Auth/Firestore permission denied | Missing rules alignment or unauthenticated role claim | Review `firestore.rules` and verify `AuthContext.jsx` role mapping |
-| Push notifications not arriving | Service worker scope or FCM config mismatch | Check `frontend/public/firebase-messaging-sw.js` and `frontend/src/services/push.js` |
-| Android release build fails | Keystore omitted from repo | Restore the offline `*.keystore` backup outside the repo and configure local signing |
-
----
 
 ## Academic Submission
 
-- **Author:** M. Hasnain Baig (Muhammad Husnain Baig), Reg. No. 004372
-- **Program:** BS Software Engineering (Batch F24), International Islamic University, Islamabad (IIUI)
-- **Course:** Web Frameworks
-- **Instructor:** Sana Ullah Shahbaz
+| | |
+| --- | --- |
+| **Author** | M. Hasnain Baig (Muhammad Husnain Baig) |
+| **Program** | BS Software Engineering (Batch F24), IIUI |
+| **Course** | Web Frameworks |
+| **Instructor** | Sana Ullah Shahbaz |
 
 ## License
 
-Academic evaluation and portfolio showcase only; commercial redistribution requires explicit permission.
+Academic evaluation and portfolio showcase only. Commercial redistribution requires explicit permission.
