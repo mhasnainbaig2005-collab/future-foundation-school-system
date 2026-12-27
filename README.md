@@ -17,18 +17,18 @@ Role-based **School Management System & Parent Portal** engineered for **Future 
 ```mermaid
 flowchart LR
   subgraph Clients["Clients (Web + Capacitor Android)"]
-    UI["React + Vite + Tailwind\n(Admin, Teacher, Parent Portals)"]
-    SW["FCM Service Worker\n(firebase-messaging-sw.js)"]
+    UI["React + Vite + Tailwind<br/>(Admin, Teacher, Parent Portals)"]
+    SW["FCM Service Worker<br/>(firebase-messaging-sw.js)"]
   end
 
   subgraph Firebase["Firebase Platform"]
     Auth["Firebase Auth"]
-    FS["Cloud Firestore\n(firestore.rules)"]
-    FN["Cloud Functions\n(notify.js)"]
+    FS["Cloud Firestore<br/>(firestore.rules)"]
+    FN["Cloud Functions<br/>(notify.js)"]
   end
 
   subgraph API["Backend Service"]
-    EX["Express.js API\n(Auth, Timetable, Models)"]
+    EX["Express.js API<br/>(Auth, Timetable, Models)"]
     DB[("SQLite / Firebase Admin")]
   end
 
@@ -38,43 +38,78 @@ flowchart LR
   EX <--> DB
   EX --> FN
   FN --> SW --> UI
-Core Modules & Responsibilities
-Area	Key Paths	What It Owns
-Portals & Routing	frontend/src/pages/ (AdminDashboard, TeacherPortal, ParentPortal, LoginPage)	Role-gated views, session context (AuthContext.jsx), and route guards
-Admin Operations	frontend/src/components/admin/	Fee setup, generation, and reports; voucher reminders; staff attendance; timetables; access requests; data safety
-Academic & Comms	frontend/src/components/ (HomeworkDiary, MonthlyReports, NotificationBell, AnnouncementBanner)	Daily diaries, monthly reports, announcements, and in-app/push notifications
-Finance & Print Utils	frontend/src/utils/ (feegen.js, voucher.js, diary.js, printWindow.js)	Voucher calculation, formatting, date/theme helpers, and printable outputs
-Cloud Functions	frontend/functions/ (index.js, notify.js, test.js)	Server-side notification triggers and function verification
-REST Backend	backend/src/ (routes/, controllers/, models/, middlewares/, config/)	Express endpoints, Passport/auth middleware, relational models, and Firebase Admin integration
-Security & Docs	firestore.rules, docs/ (PRD.md, TRD.md, App Flow.md, Implementation Plan.md)	Access boundaries, architecture specs, and rollout plans
-Quickstart
-1. Clone & Inspect
-git clone [https://github.com/mhasnainbaig2005-collab/future-foundation-school-system.git](https://github.com/mhasnainbaig2005-collab/future-foundation-school-system.git)
+```
+
+---
+
+## Core Modules & Responsibilities
+
+| Area | Key Paths | What It Owns |
+| --- | --- | --- |
+| **Portals & Routing** | `frontend/src/pages/` (`AdminDashboard`, `TeacherPortal`, `ParentPortal`, `LoginPage`) | Role-gated views, session context (`AuthContext.jsx`), and route guards |
+| **Admin Operations** | `frontend/src/components/admin/` | Fee setup, generation, and reports; voucher reminders; staff attendance; timetables; access requests; data safety |
+| **Academic & Comms** | `frontend/src/components/` (`HomeworkDiary`, `MonthlyReports`, `NotificationBell`, `AnnouncementBanner`) | Daily diaries, monthly reports, announcements, and in-app/push notifications |
+| **Finance & Print Utils** | `frontend/src/utils/` (`feegen.js`, `voucher.js`, `diary.js`, `printWindow.js`) | Voucher calculation, formatting, date/theme helpers, and printable outputs |
+| **Cloud Functions** | `frontend/functions/` (`index.js`, `notify.js`, `test.js`) | Server-side notification triggers and function verification |
+| **REST Backend** | `backend/src/` (`routes/`, `controllers/`, `models/`, `middlewares/`, `config/`) | Express endpoints, Passport/auth middleware, relational models, and Firebase Admin integration |
+| **Security & Docs** | `firestore.rules`, `docs/` (`PRD.md`, `TRD.md`, `App Flow.md`, `Implementation Plan.md`) | Access boundaries, architecture specs, and rollout plans |
+
+---
+
+## Quickstart
+
+### 1. Clone & Inspect
+
+```bash
+git clone https://github.com/mhasnainbaig2005-collab/future-foundation-school-system.git
 cd future-foundation-school-system
-2. Frontend (Web)
+```
+
+### 2. Frontend (Web)
+
+```bash
 cd frontend
 npm ci
 npm run dev
-3. Backend (API)
+```
+
+### 3. Backend (API)
+
+Run this from the repository root, in a second terminal (PowerShell):
+
+```powershell
 cd backend
 npm ci
 Copy-Item .env.example .env
 npm run dev
+```
 
-Populate backend/.env with local development values before starting the server; never commit populated .env files or Admin SDK credentials.
+> Populate `backend/.env` with local development values before starting the server. Never commit populated `.env` files or Admin SDK credentials.
 
-4. Mobile Wrapper (Capacitor) & Cloud Functions
-Android setup: See frontend/ANDROID-SETUP.md and frontend/capacitor.config.json.
-Functions: See frontend/functions/README.md.
-Common Gotchas
-Symptom	Likely Cause	Fix
-Auth/Firestore permission denied	Missing rules alignment or unauthenticated role claim	Review firestore.rules and verify AuthContext.jsx role mapping
-Push notifications not arriving	Service worker scope or FCM config mismatch	Check frontend/public/firebase-messaging-sw.js and frontend/src/services/push.js
-Android release build fails	Keystore omitted from repo	Restore offline *.keystore backup outside the repo and configure local signing
-Academic Submission
-Author: M. Hasnain Baig (Muhammad Husnain Baig) — Reg. No. 004372
-Program: BS Software Engineering (Batch F24), International Islamic University, Islamabad (IIUI)
-Course: Web Frameworks — Instructor: Sana Ullah Shahbaz
-License
+### 4. Mobile Wrapper (Capacitor) & Cloud Functions
+
+- **Android setup:** see [`frontend/ANDROID-SETUP.md`](./frontend/ANDROID-SETUP.md) and [`frontend/capacitor.config.json`](./frontend/capacitor.config.json).
+- **Functions:** see [`frontend/functions/README.md`](./frontend/functions/README.md).
+
+---
+
+## Common Gotchas
+
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| Auth/Firestore permission denied | Missing rules alignment or unauthenticated role claim | Review `firestore.rules` and verify `AuthContext.jsx` role mapping |
+| Push notifications not arriving | Service worker scope or FCM config mismatch | Check `frontend/public/firebase-messaging-sw.js` and `frontend/src/services/push.js` |
+| Android release build fails | Keystore omitted from repo | Restore the offline `*.keystore` backup outside the repo and configure local signing |
+
+---
+
+## Academic Submission
+
+- **Author:** M. Hasnain Baig (Muhammad Husnain Baig), Reg. No. 004372
+- **Program:** BS Software Engineering (Batch F24), International Islamic University, Islamabad (IIUI)
+- **Course:** Web Frameworks
+- **Instructor:** Sana Ullah Shahbaz
+
+## License
 
 Academic evaluation and portfolio showcase only; commercial redistribution requires explicit permission.
