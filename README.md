@@ -1,77 +1,80 @@
 # Future Foundation School System (FFSS)
 
-A full-stack **School Management System & Parent Portal** built for **Future Foundation School System (Dhamial Campus)** using **React**, **Vite**, **Tailwind CSS**, **Firebase** (Auth, Firestore, Cloud Functions, Messaging), **Capacitor**, and a **Node.js / Express** backend API.
+[![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-111827?logo=react)](./frontend)
+[![Firebase](https://img.shields.io/badge/BaaS-Firebase%20%28Auth%2C%20Firestore%2C%20FCM%29-FFCA28?logo=firebase&logoColor=black)](./firestore.rules)
+[![Capacitor](https://img.shields.io/badge/Mobile-Capacitor%20Android-0F172A?logo=capacitor)](./frontend/capacitor.config.json)
+[![Express](https://img.shields.io/badge/API-Node.js%20%2B%20Express-1F2937?logo=node.js)](./backend)
+[![Course](https://img.shields.io/badge/IIUI%20BSSE-Web%20Frameworks-0E7490)](#academic-submission)
+
+Role-based **School Management System & Parent Portal** engineered for **Future Foundation School System (Dhamial Campus)**, combining a React/Vite web and Capacitor Android client, Firebase Authentication / Cloud Firestore / Cloud Functions / FCM, and a Node.js + Express REST API layer.
+
+> **Scope & Security Note:** Built for real-world deployment and submitted for the IIUI Web Frameworks coursework. Sensitive artifacts (`.env`, Firebase Admin service-account JSONs, live database dumps, and `*.keystore` signing keys) are intentionally excluded.
 
 ---
 
-## Project Definition
+## System Architecture
 
-Future Foundation School System (FFSS) centralizes school administration, teacher operations, and parent communication in a single role-based web and mobile-ready platform. It streamlines fee voucher generation and reporting, attendance tracking, homework diaries, exam schedules, timetables, announcements, and real-time push notifications.
+```mermaid
+flowchart LR
+  subgraph Clients["Clients (Web + Capacitor Android)"]
+    UI["React + Vite + Tailwind\n(Admin, Teacher, Parent Portals)"]
+    SW["FCM Service Worker\n(firebase-messaging-sw.js)"]
+  end
 
----
+  subgraph Firebase["Firebase Platform"]
+    Auth["Firebase Auth"]
+    FS["Cloud Firestore\n(firestore.rules)"]
+    FN["Cloud Functions\n(notify.js)"]
+  end
 
-## Key Features by Role
+  subgraph API["Backend Service"]
+    EX["Express.js API\n(Auth, Timetable, Models)"]
+    DB[("SQLite / Firebase Admin")]
+  end
 
-### Admin Dashboard
-- **Overview & User Management:** Manage student/staff records, user accounts, parent-student links, and access requests.
-- **Fees & Billing:** Fee setup, automated voucher generation, payment tracking, fee reports, and voucher reminders.
-- **Academics & Operations:** Timetable and period times setup, exam schedules, staff attendance, and school-wide announcements.
-- **Data Safety:** Dedicated controls and Firestore security rules protecting school records.
+  UI <--> Auth
+  UI <--> FS
+  UI <--> EX
+  EX <--> DB
+  EX --> FN
+  FN --> SW --> UI
+Core Modules & Responsibilities
+Area	Key Paths	What It Owns
+Portals & Routing	frontend/src/pages/ (AdminDashboard, TeacherPortal, ParentPortal, LoginPage)	Role-gated views, session context (AuthContext.jsx), and route guards
+Admin Operations	frontend/src/components/admin/	Fee setup, generation, and reports; voucher reminders; staff attendance; timetables; access requests; data safety
+Academic & Comms	frontend/src/components/ (HomeworkDiary, MonthlyReports, NotificationBell, AnnouncementBanner)	Daily diaries, monthly reports, announcements, and in-app/push notifications
+Finance & Print Utils	frontend/src/utils/ (feegen.js, voucher.js, diary.js, printWindow.js)	Voucher calculation, formatting, date/theme helpers, and printable outputs
+Cloud Functions	frontend/functions/ (index.js, notify.js, test.js)	Server-side notification triggers and function verification
+REST Backend	backend/src/ (routes/, controllers/, models/, middlewares/, config/)	Express endpoints, Passport/auth middleware, relational models, and Firebase Admin integration
+Security & Docs	firestore.rules, docs/ (PRD.md, TRD.md, App Flow.md, Implementation Plan.md)	Access boundaries, architecture specs, and rollout plans
+Quickstart
+1. Clone & Inspect
+git clone [https://github.com/mhasnainbaig2005-collab/future-foundation-school-system.git](https://github.com/mhasnainbaig2005-collab/future-foundation-school-system.git)
+cd future-foundation-school-system
+2. Frontend (Web)
+cd frontend
+npm ci
+npm run dev
+3. Backend (API)
+cd backend
+npm ci
+Copy-Item .env.example .env
+npm run dev
 
-### Teacher Portal
-- View assigned timetables and schedules.
-- Post daily homework diaries and manage monthly student reports.
-- Track attendance and receive school announcements/notifications.
+Populate backend/.env with local development values before starting the server; never commit populated .env files or Admin SDK credentials.
 
-### Parent Portal
-- Access linked children's homework diaries, monthly reports, exam schedules, and timetables.
-- View fee status, vouchers, and reminders.
-- Receive announcements and real-time push notifications.
+4. Mobile Wrapper (Capacitor) & Cloud Functions
+Android setup: See frontend/ANDROID-SETUP.md and frontend/capacitor.config.json.
+Functions: See frontend/functions/README.md.
+Common Gotchas
+Symptom	Likely Cause	Fix
+Auth/Firestore permission denied	Missing rules alignment or unauthenticated role claim	Review firestore.rules and verify AuthContext.jsx role mapping
+Push notifications not arriving	Service worker scope or FCM config mismatch	Check frontend/public/firebase-messaging-sw.js and frontend/src/services/push.js
+Android release build fails	Keystore omitted from repo	Restore offline *.keystore backup outside the repo and configure local signing
+Academic Submission
+Author: M. Hasnain Baig (Muhammad Husnain Baig) — Reg. No. 004372
+Program: BS Software Engineering (Batch F24), International Islamic University, Islamabad (IIUI)
+Course: Web Frameworks — Instructor: Sana Ullah Shahbaz
+License
 
----
-
-## Tech Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Frontend** | React, Vite, Tailwind CSS, PostCSS, Capacitor (Android) |
-| **Backend API** | Node.js, Express.js, Passport, SQLite / Firebase Admin SDK |
-| **Cloud & Auth** | Firebase Authentication, Cloud Firestore, Cloud Functions, Firebase Cloud Messaging (FCM) |
-| **Architecture & Docs** | Markdown (PRD, TRD, App Flow, Implementation Plan) |
-
----
-
-## Repository Structure
-
-```text
-future-foundation-school-system/
-├── frontend/                  # React + Vite web application
-│   ├── src/
-│   │   ├── components/        # Shared UI & admin modules (Fees, Attendance, Timetable, etc.)
-│   │   ├── context/           # AuthContext
-│   │   ├── pages/             # LoginPage, AdminDashboard, TeacherPortal, ParentPortal
-│   │   ├── services/          # Firebase, API, DB, Push Notifications, Schedule
-│   │   ├── styles/            # Dark mode & motion CSS
-│   │   └── utils/             # Dates, Diary, FeeGen, Voucher, Theme helpers
-│   ├── functions/             # Firebase Cloud Functions (notifications)
-│   ├── public/                # Static assets & FCM service worker
-│   ├── capacitor.config.json  # Android/Capacitor wrapper config
-│   ├── firebase.json          # Firebase Hosting & Functions config
-│   └── ANDROID-SETUP.md       # Mobile build setup guide
-├── backend/                   # Express.js REST API
-│   ├── src/
-│   │   ├── config/            # Database, Firebase Admin, Passport config
-│   │   ├── controllers/       # Route controllers
-│   │   ├── middlewares/       # Auth & error handling middleware
-│   │   ├── models/            # Student, Teacher, Attendance, FeeRecord, TimeTable, etc.
-│   │   ├── repositories/      # Data access layer
-│   │   ├── routes/            # Auth & Timetable routes
-│   │   └── services/          # Business logic services
-│   └── .env.example           # Environment variable template
-├── docs/                      # Project documentation
-│   ├── PRD.md                 # Product Requirements Document
-│   ├── TRD.md                 # Technical Requirements Document
-│   ├── App Flow.md            # Application flow documentation
-│   └── Implementation Plan.md # Implementation roadmap
-├── firestore.rules            # Firestore security rules
-└── README.md
+Academic evaluation and portfolio showcase only; commercial redistribution requires explicit permission.
