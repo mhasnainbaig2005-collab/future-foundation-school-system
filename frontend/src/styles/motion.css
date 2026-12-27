@@ -1,0 +1,31 @@
+/* FFSS motion system: short, soft and fast. Everything is switched off for people who prefer reduced motion. */
+
+@keyframes ffss-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ffss-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ffss-pop     { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes ffss-menu    { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ffss-grow-x  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes ffss-float   { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(-16px, 12px, 0); } }
+
+/* "backwards" (not "both") so that hover effects still work after the animation has finished */
+.anim-fade  { animation: ffss-fade-in .2s ease-out backwards; }
+.anim-page  { animation: ffss-fade-up .35s cubic-bezier(.22, 1, .36, 1) backwards; }
+.anim-up    { animation: ffss-fade-up .45s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.anim-pop   { animation: ffss-pop .22s cubic-bezier(.22, 1, .36, 1) backwards; }
+.anim-menu  { animation: ffss-menu .16s ease-out backwards; transform-origin: top right; }
+.anim-bar   { transform-origin: left; animation: ffss-grow-x .7s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 200ms); }
+.anim-float { animation: ffss-float 9s ease-in-out infinite; }
+
+/* Cards that react to the pointer: lift slightly and get a clear blue outline. Also shows for keyboard focus. */
+.card-hover { transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, border-color .3s ease; }
+.card-hover:hover, .card-hover:focus-visible {
+  transform: translateY(-4px);
+  border-color: #3b66d9;
+  box-shadow: 0 0 0 1px rgba(59, 102, 217, .35), 0 16px 40px rgba(11, 31, 77, .14);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade, .anim-page, .anim-up, .anim-pop, .anim-menu, .anim-bar, .anim-float { animation: none !important; }
+  * { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

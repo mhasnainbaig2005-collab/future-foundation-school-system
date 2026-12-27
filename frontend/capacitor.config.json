@@ -1,0 +1,11 @@
+{
+  "appId": "com.futurefoundation.school",
+  "appName": "FFSS Portal",
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

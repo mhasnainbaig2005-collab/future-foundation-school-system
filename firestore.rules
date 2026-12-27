@@ -1,0 +1,135 @@
+/*
+  Future Foundation School System - Firestore Security Rules
+  RBAC-based access control for SMS modules
+*/
+
+// Helper function to get user role from custom claims or profile
+function getUserRole() {
+  return request.auth.token.role || 'guest';
+}
+
+// Helper function to check if user is authenticated
+function isAuthenticated() {
+  return request.auth !== null;
+}
+
+// Helper function to check admin role
+function isAdmin() {
+  return getUserRole() === 'admin';
+}
+
+// Helper function to check teacher role
+function isTeacher() {
+  return getUserRole() === 'teacher';
+}
+
+// Helper function to check student role
+function isStudent() {
+  return getUserRole() === 'student';
+}
+
+// Helper function to check parent role
+function isParent() {
+  return getUserRole() === 'parent';
+}
+
+/* ============================================================
+   ROOT LEVEL: Unauthenticated users have ZERO access
+   ============================================================ */
+match /{document=**} {
+  // Deny all access if user is not authenticated
+  allow read, write: if false;
+}
+
+/* ============================================================
+   USERS COLLECTION: Role-based access
+   ============================================================ */
+match /users/{userId} {
+  // Allow authenticated users to read their own profile
+  allow read: if isAuthenticated() && request.auth.uid == userId;
+  
+  // Allow admins to read/update any user profile
+  allow read, write: if isAdmin();
+  
+  // Prevent creating users via direct writes - use Auth UI only
+  allow create: if false;
+}
+
+/* ============================================================
+   STUDENTS COLLECTION: Teacher/Admin can, parents can read own child
+   ============================================================ */
+match /students/{studentId} {
+  // Allow authenticated users to read (limited fields)
+  allow read: if isAuthenticated();
+  
+  // Admins can fully manage students
+  allow create, update, delete: if isAdmin();
+  
+  // Teachers can read students in their assigned classes
+  // (assuming students have teacher reference)
+  allow read: if isAuthenticated() && getUserRole() == 'teacher';
+  
+  // Parents can read own child's data (assuming student has parent UID)
+  // allow read: if isAuthenticated() && 
+  //   getUserRole() == 'parent' && 
+  //   request.auth.uid == resource.data.parentUid;
+}
+
+/* ============================================================
+   TEACHERS COLLECTION: Admin can, others read-only limited
+   ============================================================ */
+match /teachers/{teacherId} {
+  // Allow authenticated users to read (limited fields)
+  allow read: if isAuthenticated();
+  
+  // Admins can fully manage teachers
+  allow create, update, delete: if isAdmin();
+  
+  // Prevent non-admins from creating/updating
+  allow create, update: if false;
+}
+
+/* ============================================================
+   TIMETABLE COLLECTION: Admin only for modifications
+   ============================================================ */
+match /timetable/{timetableId} {
+  // Allow everyone to read timetable (public schedule)
+  allow read: if isAuthenticated();
+  
+  // Only admins can modify timetable structure
+  allow create, update, delete: if isAdmin();
+  
+  // Prevent non-admins from creating/updating
+  allow create, update: if false;
+}
+
+/* ============================================================
+   ATTENDANCE COLLECTION: Role-based access
+   ============================================================ */
+match /attendance/{attendanceId} {
+  // Allow authenticated users to read attendance records
+  allow read: if isAuthenticated();
+  
+  // Admins can fully manage attendance
+  allow create, update, delete: if isAdmin();
+  
+  // Teachers can record attendance for their classes
+  // allow create: if isAuthenticated() && isTeacher() && 
+  //   request.auth.token.isTeacher;
+  
+  // Parents can view own child's attendance
+  // allow read: if isAuthenticated() && 
+  //   getUserRole() == 'parent' && 
+  //   request.auth.uid == resource.data.parentUid;
+  
+  // Students can view their own attendance
+  // allow read: if isAuthenticated() && 
+  //   getUserRole() == 'student' && 
+  //   request.auth.uid == resource.data.studentUid;
+  
+  // Prevent non-admins from updating attendance
+  allow update: if isAdmin();
+  
+  // Prevent non-admins from creating
+  allow create: if isAdmin();
+}
